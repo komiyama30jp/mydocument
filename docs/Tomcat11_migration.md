@@ -45,11 +45,13 @@ Servlet 6.1では、パラメータ取得メソッドの呼び出しによって
 Tomcat11ではIllegalStateExceptionスローされます。
 
 ```request1
+<リクエスト>
 https://test.dentsu.co.jp/request1?rate=10%OFF
 ```
 
 
 ```java1
+<Javaのコード例>
 String rate= request.getParameter("rate");
 ここで例外(InvalidParameterException)が発生します。
 ```
@@ -72,7 +74,7 @@ maxParameterCount="-1"
 
 `-1`はパラメータ数の上限なしを意味します。
 
-そのため、Tomcat 10.1から11へ移行しても、現在の設定を引き継げば、このデフォルト値の変更による影響はありません。
+そのため、Tomcat 10.1から11へ移行しても、DGCPのBaseImageを使用していれば、このデフォルト値の変更による影響はありません。
 
 
 ### 4 HTTPリクエストヘッダー名の大文字・小文字
@@ -82,7 +84,7 @@ Tomcat 11.0.12から、HTTPリクエストヘッダー名を内部で元の大�
 以下の処理はTomcat10.1とTomcat11.0.12以降では動作が異なります。
 
 ```request2
-リクエスト
+<リクエスト>
 $headers = New-Object "System.Collections.Generic.Dictionary[[String],[String]]"
 $headers.Add("Authorization", "Bearer eyJhbGciOiJSUzI1NEGLv_h6J_idqw9OyBsRIb7zMrGYgRxIISweoFdY8YMj3S6TZEiXV-Q")
 
@@ -91,7 +93,7 @@ $response = Invoke-RestMethod 'test.dentsu.co.jp/request21' -Method 'GET' -Heade
 
 
 ```java2
-Javaのソースコード例
+<Javaのコード例>
 Enumeration<String> names = request.getHeaderNames();
 
 while (names.hasMoreElements()) {
@@ -105,7 +107,6 @@ Tomcat10.1ではヘッダー名を小文字で保持していたため、IF文�
 されるが、Tomcat11.0.12以降ではIF文がfalseとなり出力されません。
 
 
-
 ## 5 Cookie関連の変更
 
 ### 5.1 Cookie属性の空文字指定
@@ -115,6 +116,7 @@ Tomcat 11では、値を持たないCookie属性（HttpOnly、Secure、Partition
 検証コード：
 
 ```java3
+<Javaのコード例>
 Cookie cookie = new Cookie("test", "123");
 cookie.setAttribute("HttpOnly", "");
 response.addCookie(cookie);
@@ -139,9 +141,11 @@ Tomcat 11では、引用符で囲まれたCookie値について、引用符も�
 例：
 
 ```request3
+<HTTPヘッダー>
 Cookie: test="abc123"
 ```
 ```java4
+<Javaのコード例>
 String value = cookie.getValue();
 ```
 このときCookieの値を取得すると、Tomcat10.1ではabc123となるが  
@@ -154,6 +158,7 @@ Spring Boot 4.2では、組み込みTomcatとしてTomcat 11が明示されて�
 
 一方、外部TomcatへのWAR配置については、公式文書の「Servlet 5.0以上のコンテナ」という条件に該当します。  
 今回、Spring Boot 3.5で作成したWARをTomcat 11にデプロイして実機検証を行い、目立ったエラーが発生しないことを確認しました。  
+
 ただし、Spring Boot 3.5と外部Tomcat 11の組み合わせが個別に明示されているわけではなく、公式に動作保証された組み合わせとは  
 区別する必要があります。
 
